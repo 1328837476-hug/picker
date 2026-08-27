@@ -11,6 +11,7 @@ const BUILT_IN_PLACEMENTS = {
     overflow: {
       adjustX: 1,
       adjustY: 1,
+      shiftY: true,
     },
   },
   bottomRight: {
@@ -19,6 +20,7 @@ const BUILT_IN_PLACEMENTS = {
     overflow: {
       adjustX: 1,
       adjustY: 1,
+      shiftY: true,
     },
   },
   topLeft: {
@@ -27,6 +29,7 @@ const BUILT_IN_PLACEMENTS = {
     overflow: {
       adjustX: 0,
       adjustY: 1,
+      shiftY: true,
     },
   },
   topRight: {
@@ -35,6 +38,7 @@ const BUILT_IN_PLACEMENTS = {
     overflow: {
       adjustX: 0,
       adjustY: 1,
+      shiftY: true,
     },
   },
 };

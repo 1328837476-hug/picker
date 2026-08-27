@@ -1305,6 +1305,60 @@ describe('Picker.Basic', () => {
     expect(document.querySelector('.rc-picker-dropdown-placement-notExist')).toBeTruthy();
   });
 
+  describe.each([
+    { name: '单日期', Component: DayPicker },
+    { name: '日期范围', Component: DayRangePicker },
+  ])('$name 弹层视口避让', ({ Component }) => {
+    let targetTop: number;
+    let domMock: ReturnType<typeof spyElementPrototypes>;
+
+    beforeEach(() => {
+      domMock = spyElementPrototypes(HTMLElement, {
+        clientWidth: { get: () => 800 },
+        clientHeight: { get: () => 400 },
+        offsetParent: { get: () => document.body },
+        getBoundingClientRect() {
+          const isTarget = this.classList.contains('rc-picker');
+          const x = isTarget ? 100 : 0;
+          const y = isTarget ? targetTop : 0;
+          const height = isTarget ? 32 : 300;
+          return { x, y, left: x, top: y, width: 280, height, right: x + 280, bottom: y + height };
+        },
+      });
+    });
+
+    afterEach(() => {
+      domMock.mockRestore();
+    });
+
+    it.each(['bottomLeft', 'bottomRight', 'topLeft', 'topRight'])(
+      '%s 在上下空间均不足时保持面板在视口内',
+      async (placement) => {
+        targetTop = 200;
+        render(
+          <Component
+            open
+            placement={placement}
+            styles={{ popup: { root: { width: 280, height: 300 } } }}
+          />,
+        );
+
+        await waitFakeTimer();
+
+        expect(document.querySelector('.rc-picker-dropdown')).toHaveStyle({ top: '0px' });
+      },
+    );
+
+    it('下方空间较多时也应将面板平移回视口内', async () => {
+      targetTop = 100;
+      render(<Component open styles={{ popup: { root: { width: 280, height: 300 } } }} />);
+
+      await waitFakeTimer();
+
+      expect(document.querySelector('.rc-picker-dropdown')).toHaveStyle({ top: '100px' });
+    });
+  });
+
   describe('disabledTime should block submit', () => {
     const propsNames: string[] = [
       'disabledHours',
